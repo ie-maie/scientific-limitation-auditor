@@ -62,3 +62,25 @@ split only. The test set is read only by the `final` stage. Results (`dataset/re
 `final_test_summary.json`, `final_test_classification_report.csv`, `final_test_confusion_matrix.csv`,
 `final_test_predictions.csv`. `models/final_pipeline.joblib` is the single object for Week 6: it takes
 *lemmatized* text (clean + lemmatize new text exactly like `prepare_data.py` first).
+
+## Stage 4 - application and deployment (Week 6)
+
+The trained Week 5 pipeline is served by a Flask application in `src/app.py`. It loads
+`dataset/models/final_pipeline.joblib` and applies the normalization, citation cleanup, and
+spaCy lemmatization expected by the model.
+
+- Open `/` to classify a pasted passage and view the predicted category and class probabilities.
+- `POST /api/predict` accepts JSON such as `{"text": "..."}` and returns the prediction,
+  confidence, per-class probabilities, and processed word count.
+- Upload a selectable-text PDF in the browser or call `POST /api/analyze-pdf` with a multipart
+  `file` field. The app extracts and classifies passages, then lists candidates predicted as
+  limitation categories with page numbers and model scores. Scanned PDFs are unsupported because
+  OCR is not used. Uploads are limited to 20 MB and 100 pages.
+- `GET /health` reports service status and the model classes.
+
+The live application is available at [scientific-limitation-auditor.onrender.com](https://scientific-limitation-auditor.onrender.com).
+For local development, install `requirements-week6.txt`, install spaCy's `en_core_web_sm` model,
+then run `python src/app.py` and open `http://127.0.0.1:5000`. Set `SRA_MODEL_PATH` to use a
+different model bundle or `PORT` to change the local port. `render.yaml` contains the Render
+service configuration. Week 5 holdout metrics are recorded in `week6.report`; deployment work
+did not retrain the model or produce a new performance estimate.
