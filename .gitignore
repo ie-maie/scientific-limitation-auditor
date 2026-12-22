@@ -1,0 +1,9 @@
+env/
+__pycache__/
+*.py[cod]
+dataset/annotated_dataset.csv
+dataset/unified_limitation_dataset_clean.csv
+dataset/no_limitation_llm_pilot.csv
+dataset/features/
+dataset/processed/
+dataset/results/

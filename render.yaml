@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: scientific-limitation-auditor
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-week6.txt
+    startCommand: gunicorn --workers 1 --threads 4 --timeout 120 --bind 0.0.0.0:$PORT src.app:app
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.9

@@ -1,0 +1,81 @@
+Week 6 report — Scientific Limitation Auditor
+==============================================
+
+Project context
+---------------
+The preceding weeks built and evaluated a four-class scientific limitation classifier. The selected Week 5 artifact, dataset/models/final_pipeline.joblib, combines a lemmatized Bag of Words vectorizer, chi-square feature selection, and balanced Logistic Regression. The model expects the same lowercase spaCy lemmas used by src/prepare_data.py.
+
+Work completed
+--------------
+1. Added src/app.py, a Flask application that loads the saved Week 5 model bundle and spaCy en_core_web_sm once at startup.
+2. Integrated inference preprocessing: Unicode/whitespace normalization, citation and URL artifact removal, and lowercase lemmatization with punctuation and whitespace omitted.
+3. Added a browser interface at GET / with a passage input, validation, predicted category, prediction score, and per-class scores.
+4. Added POST /api/predict accepting a JSON text field. It returns the predicted category, confidence score, all class probabilities, and processed word count.
+5. Added GET /health to report service status and supported model classes.
+6. Added handling for malformed JSON, missing/non-string input, empty input, overlong text, and payloads above Flask's request size limit.
+7. Added requirements-week6.txt with application and PDF extraction dependencies and WEEK6.md with setup, launch, API use, model metrics, and limitations.
+8. Added selectable-text PDF upload using PyMuPDF. PDF text blocks are split into passages and classified by the saved model. Passages predicted as no_limitation are omitted; displayed limitation-category candidates include their page and model score. Scanned PDFs are unsupported because OCR is not used.
+9. Prepared free Render deployment configuration in render.yaml, pinned the deployment Python version in .python-version, added Gunicorn and the spaCy model to application requirements, and added .gitignore rules for local/generated data.
+
+How to run
+----------
+Install requirements-week6.txt into the project environment, ensure en_core_web_sm is installed, then run:
+  .\env\Scripts\python.exe src\app.py
+Open http://127.0.0.1:5000. The default model path is dataset/models/final_pipeline.joblib; SRA_MODEL_PATH can override it. PORT can override port 5000.
+
+Model results carried forward
+-----------------------------
+Recorded Week 5 holdout metrics (1,640 passages): accuracy 0.8981707, macro-F1 0.6745469, weighted-F1 0.8958679. These describe offline test performance; no new model training or test-set evaluation was performed for deployment.
+
+Verification and status
+-----------------------
+Inspected the model bundle, class labels, preprocessing implementation, and recorded test summary. Installed PyMuPDF in the project environment to verify extraction. Python compilation succeeded. Flask test-client checks passed for health status, empty passage rejection, a generated one-page text PDF (three passages analyzed and zero limitation candidates), and an invalid PDF error. PDF upload is limited to 20 MB and 100 pages, and requires embedded selectable text. Render configuration is prepared but not published: this workspace does not currently have a Git repository or connected Render/GitHub deployment. A repository containing the app and saved model must be connected to Render before it can create a public URL.
+
+Files added
+-----------
+  src/app.py
+  requirements-week6.txt
+  WEEK6.md
+  week6.report
+  render.yaml
+  .python-version
+  .gitignore
+
+Experimental Findings and Model Limitations
+===========================================
+
+Experimental Perspective
+------------------------
+This project was conducted as an experimental investigation into the automatic identification and categorization of scientific research limitations. Rather than assuming that a single NLP architecture would reliably understand limitation-related content, we compared multiple text representations and classification approaches to investigate their effectiveness, computational requirements, and limitations.
+
+The experiments showed that traditional lexical representations, particularly Bag-of-Words combined with Logistic Regression, performed competitively against more computationally expensive alternatives. Lemmatization improved the effectiveness of the lexical representation by reducing morphological variation and allowing related word forms to share statistical evidence. Furthermore, Chi-squared feature selection reduced the feature space from 20,000 to 5,000 features while improving validation performance. Class weighting also helped address the imbalance between limitation categories and the dominant no_limitation class.
+
+The selected configuration, consisting of lemmatized Bag-of-Words, Chi-squared feature selection, and balanced Logistic Regression, achieved a validation macro-F1 score of 0.6852 and a test macro-F1 score of 0.6753, with a test accuracy of 89.88%. These results demonstrate that relatively simple and computationally efficient NLP methods can provide a useful baseline for passage-level limitation classification.
+
+Lessons Learned and Trade-offs
+------------------------------
+- **Lexical effectiveness versus contextual understanding:** Bag-of-Words performed better than the tested embedding-based alternatives on the validation set. However, its reliance on word occurrence and frequency limits its ability to understand the contextual meaning of a passage.
+- **Normalization versus information preservation:** Lemmatization improved classification performance by reducing vocabulary fragmentation. Nevertheless, normalization can remove certain morphological distinctions that may carry useful information.
+- **Performance versus computational cost:** More sophisticated representations, including MiniLM, did not outperform the selected lexical approach in our experiments. This suggests that increased model complexity does not automatically translate into better task performance.
+- **Class imbalance:** Although balanced class weights improved minority-class performance, the model continued to struggle with distinguishing between different types of limitations.
+- **Generalization:** External paper experiments revealed that performance can vary across scientific writing styles and domains. In particular, the model sometimes identified passages containing the word "limitations" even when they did not describe an actual research limitation.
+
+Observations from External Evaluation
+-------------------------------------
+Testing the model on scientific papers outside the original validation and test sets provided additional insight into its behaviour.
+
+The model successfully identified several explicitly stated limitation passages. However, qualitative inspection also revealed false positives, including checklist questions asking authors whether they had described their limitations. This indicates that the classifier can associate certain lexical expressions with limitation categories without necessarily understanding their communicative purpose.
+
+These observations highlight an important distinction between detecting limitation-related language and identifying passages that genuinely describe methodological, evaluative, or generalization constraints.
+
+External evaluation should therefore be interpreted as qualitative evidence of generalization challenges rather than a formal estimate of out-of-distribution performance, since the external examples were not systematically annotated and evaluated.
+
+Conclusion and Future Directions
+--------------------------------
+The project demonstrates the feasibility of building a lightweight NLP pipeline for scientific limitation classification while exposing the limitations of purely lexical approaches.
+
+The main lesson is that identifying scientific limitations is not simply a keyword-matching task. It requires understanding the relationship between research objectives, experimental design, evidence, and the scope of conclusions.
+
+Future improvements could investigate contextual transformer representations, hybrid lexical-contextual architectures, confidence calibration, and more systematic evaluation across scientific domains. Particular attention should be given to distinguishing genuine research limitations from generic mentions, checklist statements, and references to limitations in other studies.
+
+Overall, the project provides an experimental baseline and a clearer understanding of the trade-offs involved in automating a task that requires more than surface-level text matching.
