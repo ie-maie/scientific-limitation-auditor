@@ -29,7 +29,7 @@ Recorded Week 5 holdout metrics (1,640 passages): accuracy 0.8981707, macro-F1 0
 
 Verification and status
 -----------------------
-Inspected the model bundle, class labels, preprocessing implementation, and recorded test summary. Installed PyMuPDF in the project environment to verify extraction. Python compilation succeeded. Flask test-client checks passed for health status, empty passage rejection, a generated one-page text PDF (three passages analyzed and zero limitation candidates), and an invalid PDF error. PDF upload is limited to 20 MB and 100 pages, and requires embedded selectable text. Render configuration is prepared but not published: this workspace does not currently have a Git repository or connected Render/GitHub deployment. A repository containing the app and saved model must be connected to Render before it can create a public URL.
+Inspected the model bundle, class labels, preprocessing implementation, and recorded test summary. Installed PyMuPDF in the project environment to verify extraction. Python compilation succeeded. Flask test-client checks passed for health status, empty passage rejection, a generated one-page text PDF (three passages analyzed and zero limitation candidates), and an invalid PDF error. PDF upload is limited to 20 MB and 100 pages, and requires embedded selectable text. The source, deployment configuration, and final model were pushed to the private GitHub repository https://github.com/ie-maie/scientific-limitation-auditor (branch master). Render configuration is prepared, but no Render account connection or CLI is available in this workspace, so the public service has not yet been created.
 
 Files added
 -----------
